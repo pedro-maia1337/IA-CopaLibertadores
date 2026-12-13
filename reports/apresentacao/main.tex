@@ -1,0 +1,192 @@
+% =====================================================================
+% Apresentação final: detecção de intrusão em redes (NSL-KDD), grupo 7
+% Página 16:9 no tamanho padrão de slide (33,867 x 19,05 cm), para que os
+% tamanhos em pt correspondam aos de um slide comum: título 30, texto 20,
+% apoio 15, rodapé 10.
+%   Slides:  pdflatex main.tex  (duas vezes)  -> apresentacao.pdf
+%   Roteiro: pdflatex -jobname=roteiro "\def\comnotas{}\input{main}"
+% Todos os números vêm dos notebooks 01-04, de results/*.csv e de
+% results/final_config.json. Valores exatos estão nas notas.
+% =====================================================================
+\documentclass[aspectratio=169]{beamer}
+\geometry{paperwidth=33.867cm,paperheight=19.05cm}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage[sfdefault,lf]{FiraSans}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+
+\ifdefined\comnotas
+  \setbeameroption{show only notes}
+\fi
+
+% ---------------------------------------------------------------------
+% Paleta: texto escuro, cinza secundário, laranja só para ataque e para
+% o número principal de cada slide.
+% ---------------------------------------------------------------------
+\definecolor{ink}{HTML}{1F2124}
+\definecolor{cinza}{HTML}{6A6F76}
+\definecolor{marca}{HTML}{C9CDD3}
+\definecolor{fundo}{HTML}{F1F2F4}
+\definecolor{linha}{HTML}{DADDE1}
+\definecolor{laranja}{HTML}{E2601F}
+
+% Tamanhos (no máximo três por slide, sem contar o rodapé)
+\newcommand{\fapoio}{\fontsize{15}{19}\selectfont}
+\newcommand{\ftexto}{\fontsize{20}{26}\selectfont}
+\newcommand{\ftitulo}{\fontsize{30}{36}\selectfont}
+\tikzset{
+  apoio/.style={font=\fapoio},
+  texto/.style={font=\ftexto},
+}
+
+% Escalas dos gráficos desenhados em TikZ (valor de F1-macro -> cm)
+\newcommand{\X}[1]{(10.8+(#1-0.874)*1600)}  % slide 6: 0,874 a 0,884
+\newcommand{\R}[1]{((#1-0.45)*58)}          % slide 8: 0,45 a 0,95
+
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=ink}
+\setbeamerfont{normal text}{size={\fontsize{20}{26}}}
+\setbeamerfont{frametitle}{size={\fontsize{30}{36}},series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=2.4cm,text margin right=2.4cm}
+\AtBeginDocument{\hyphenpenalty=10000\exhyphenpenalty=10000\uchyph=0}
+
+\setbeamertemplate{frametitle}{%
+  \vspace*{1.45cm}%
+  {\usebeamerfont{frametitle}\color{ink}\raggedright\insertframetitle\par}%
+  \vspace{0.2cm}}
+
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox to\paperwidth{\hfill{\fontsize{10}{12}\selectfont\color{cinza}\insertframenumber}\hskip2.4cm}%
+  \vskip0.8cm}
+
+\setbeamertemplate{note page}{%
+  \vskip0.8cm
+  \hskip1.2cm\begin{minipage}[t]{0.3\paperwidth}\vspace{0pt}\insertslideintonotes{0.27}\end{minipage}\hskip1cm
+  \begin{minipage}[t]{0.56\paperwidth}\vspace{0pt}\fontsize{17}{25}\selectfont\color{ink}\insertnote\end{minipage}}
+
+
+% =====================================================================
+\begin{document}
+
+% ---------------------------------------------------------------------
+% 1. Capa
+% ---------------------------------------------------------------------
+\begin{frame}[plain]
+\vspace*{3.6cm}
+{\fontsize{48}{56}\selectfont\bfseries Detecção de intrusão em redes\par}
+\vspace{0.7cm}
+{\ftexto\color{cinza}Inteligência Artificial, trabalho em competição\\
+Profa.\ Cristiane Neri Nobre\par}
+\vspace{2.2cm}
+{\ftexto
+Gabriel Egídio Santos Beloni\\
+Gabriel Evangelista Massara\\
+Pedro Henrique Cardoso Maia\\
+Pedro Tinoco Lanna\par}
+\vspace{0.4cm}
+{\ftexto\color{cinza}Grupo 7\par}
+\note{\textbf{Capa (cerca de 10 s).} Boa tarde. Somos o grupo 7 e vamos apresentar o nosso trabalho de detecção de intrusão em redes: um classificador que diz se uma conexão é normal ou um ataque, usando só os dados do tráfego.}
+\end{frame}
+
+
+% ---------------------------------------------------------------------
+% 1. O resultado
+% ---------------------------------------------------------------------
+\begin{frame}{O F1-macro esperado no teste é 0,882}
+\vspace{0.2cm}
+\begin{tikzpicture}
+  \node[anchor=west,font=\fontsize{110}{110}\selectfont\bfseries,text=laranja,inner sep=0] at (0,0) {0,882};
+  \node[anchor=base west,font=\ftitulo,text=ink] at (10.9,-0.9) {$\pm$ 0,003};
+  \node[texto,anchor=west,text=cinza] at (0,-2.4) {Média de 15 avaliações em CV agrupada (5 folds $\times$ 3 sementes)};
+  % Régua: 0,45 -> x = 0; 0,95 -> x = 29 cm
+  \draw[marca,line width=2.5pt,line cap=round] ({\R{0.45}},-6.2) -- ({\R{0.905}},-6.2);
+  \draw[ink,line width=2.5pt] ({\R{0.905}},-5.6) -- ({\R{0.905}},-6.8);
+  \foreach \v in {0.485,0.766,0.840}{\fill[cinza] ({\R{\v}},-6.2) circle (0.2);}
+  \fill[laranja] ({\R{0.882}},-6.2) circle (0.32);
+  \node[texto,anchor=south west,align=left,text=cinza] at ({\R{0.485}-0.25},-5.75) {sempre ``normal''\\0,485};
+  \node[texto,anchor=south,align=center,text=cinza] at ({\R{0.766}},-5.75) {Naive Bayes\\0,766};
+  \node[texto,anchor=south east,align=right,font=\ftexto\bfseries,text=laranja] at ({\R{0.882}+0.35},-5.75) {nosso HGB\\0,882};
+  \node[texto,anchor=north east,align=right,text=cinza] at ({\R{0.840}+0.3},-6.65) {Árvore de decisão\\0,840};
+  \node[texto,anchor=north west,align=left] at ({\R{0.905}-0.3},-7.0) {teto teórico\\0,905};
+\end{tikzpicture}
+\note{\textbf{O resultado (cerca de 90 s).} O problema é classificar conexões de rede como normais ou ataques usando os 41 atributos de tráfego. Só 5,8\% das 69.833 linhas de treino são ataques, por isso a métrica é o F1-macro, a média do F1 das duas classes: um modelo que sempre diz ``normal'' tem 94,2\% de acurácia, mas F1-macro de 0,485, que é o primeiro ponto da régua.
+
+O nosso modelo final, um HistGradientBoosting, que chamamos de HGB, tem F1-macro esperado de 0,8819, com desvio de 0,0030. Esse número vem de validação cruzada agrupada, CV agrupada, no treino: 5 folds e 3 sementes, com linhas idênticas sempre no mesmo fold e F1 calculado em todas as linhas, como a métrica oficial. Os folds variam entre 0,874 e 0,887. Por classe, normal tem F1 0,986 e anomaly 0,778 (precisão 0,759, recall 0,798).
+
+A linha escura é o teto teórico, 0,905. A base tem 1.702 grupos de linhas idênticas com rótulos opostos; o modelo dá a mesma resposta para as cópias, e uma delas sempre conta como erro. Dos 1.851 erros fora do fold, 1.706 estão nesses grupos. Fora deles, o modelo erra 145 de 66.103 linhas. Estamos a 0,0231 do teto. No teste, o modelo previu 4,9\% de ataques, contra 5,8\% no treino.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+% 2. Os modelos testados
+% ---------------------------------------------------------------------
+\begin{frame}{Os conjuntos de árvores foram os melhores modelos}
+\vspace{0.3cm}
+{\ftexto
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}l@{\hspace{4cm}}r@{\hspace{1.6cm}}r@{}}
+  \textcolor{cinza}{Algoritmo} & \textcolor{cinza}{F1-macro} & \textcolor{cinza}{dp} \\
+  \midrule
+  \textbf{HGB} & \textbf{\textcolor{laranja}{0,8821}} & \textbf{0,0009} \\
+  Random Forest & 0,8808 & 0,0018 \\
+  XGBoost & 0,8799 & 0,0008 \\
+  Extra Trees & 0,8774 & 0,0028 \\
+  \textcolor{cinza}{MLP} & \textcolor{cinza}{0,8711} & \textcolor{cinza}{0,0044} \\
+  \textcolor{cinza}{KNN} & \textcolor{cinza}{0,8624} & \textcolor{cinza}{0,0058} \\
+  \textcolor{cinza}{Árvore de decisão} & \textcolor{cinza}{0,8403} & \textcolor{cinza}{0,0024} \\
+  \textcolor{cinza}{Naive Bayes} & \textcolor{cinza}{0,7662} & \textcolor{cinza}{0,0292} \\
+  \bottomrule
+\end{tabular}\par}
+\vspace{0.6cm}
+{\ftexto Na rodada final, o voto de HGB, XGBoost e Random Forest teve 0,8826 e o HGB, 0,8819. Como a diferença é menor que o desvio, ficamos com o HGB, que é 9$\times$ mais rápido.\par}
+\note{\textbf{Os modelos testados (cerca de 90 s).} Na primeira rodada comparamos oito algoritmos com hiperparâmetros padrão, em CV agrupada de 5 folds, cada um com o melhor pré-processamento da sua família. Os conjuntos de árvores ficaram na frente: HGB, Random Forest, XGBoost e Extra Trees, entre 0,877 e 0,882. Eles lidam bem com atributos em escalas diferentes, com ausentes e com interações. A MLP ficou em 0,8711, o KNN em 0,8624, a árvore de decisão única em 0,8403, porque sobreajusta o ruído dos rótulos, e o Naive Bayes em 0,7662, porque os atributos são muito correlacionados.
+
+Depois ajustamos os hiperparâmetros dos melhores por busca aleatória no treino e levamos os finalistas para 5 folds vezes 3 sementes. O voto de HGB, XGBoost e Random Forest teve a maior média, 0,8826 com desvio 0,0029; o HGB ajustado teve 0,8819 com desvio 0,0030; LightGBM 0,8815, Random Forest 0,8812 e XGBoost 0,8790. A diferença entre o voto e o HGB é 0,0007, quatro vezes menor que o desvio entre folds. Pela regra que fixamos antes dos testes, só trocamos uma opção se ela ganhar por mais de um desvio, e o empate fica com a mais simples. O HGB roda em 76 segundos, contra 663 do voto, cerca de 8,7 vezes mais rápido. Também testamos CatBoost, atributos novos e média de sementes, sem ganho acima do ruído.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+% 3. O que favoreceu o resultado
+% ---------------------------------------------------------------------
+\begin{frame}{Limpar o treino e ajustar o limiar deram os ganhos}
+\vspace{0.3cm}
+{\ftexto
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}l@{\hspace{3cm}}r@{}}
+  \textcolor{cinza}{Escolha} & \textcolor{cinza}{Efeito no F1-macro} \\
+  \midrule
+  Remover cópias e conflitos do treino & \textbf{\textcolor{laranja}{+0,0044}} \\
+  Limiar de decisão escolhido por CV & +0,0025 \\
+  \textcolor{cinza}{Balanceamento, entre eles o SMOTE} & \textcolor{cinza}{dentro do ruído} \\
+  \textcolor{cinza}{PCA e seleção de atributos} & \textcolor{cinza}{dentro do ruído} \\
+  \textcolor{cinza}{Votação, LightGBM, CatBoost e busca extensa} & \textcolor{cinza}{dentro do ruído} \\
+  \bottomrule
+\end{tabular}\par}
+\vspace{0.8cm}
+{\ftexto As três colunas que vazam o rótulo ficaram fora do modelo, e o teste foi aberto uma única vez.\par}
+\note{\textbf{O que favoreceu o resultado (cerca de 90 s).} Testamos o pré-processamento uma opção de cada vez, sempre em CV agrupada no treino, com tudo que aprende com os dados dentro de um Pipeline ajustado só nos folds de treino. A escolha que mais ajudou foi tirar do treino as cópias e os 1.702 grupos de linhas idênticas com rótulos opostos: no HGB, o F1-macro foi de 0,8777 para 0,8821, e o ganho se confirmou em CV 3 vezes 5. A segunda foi o limiar de decisão: escolhido nas previsões dos outros folds, ficou em 0,03, porque as probabilidades do modelo ficam quase todas perto de 0 ou de 1; o ganho sobre o limiar de 0,5 é de 0,0025, e a curva é plana entre 0,01 e 0,08. Também contou usar o HGB, que trata ausentes e categorias de forma nativa: 93,8\% das linhas têm algum ausente, e os valores impossíveis viraram ausentes.
+
+O que não ajudou: nenhuma técnica de balanceamento, entre elas o SMOTE, que gera exemplos sintéticos de ataque, saiu da faixa de um desvio da referência; o limiar já compensa o desbalanceamento. PCA, seleção de atributos, votação e outros algoritmos também ficaram dentro do ruído.
+
+Por fim, o que garante que o número vale: as colunas \texttt{score\_ids\_legado}, \texttt{tipo\_alerta\_soc} e \texttt{tempo\_resposta\_analista\_min} são registradas depois do evento e, sozinhas, chegam a 0,889; por isso ficaram de fora. O teste foi aberto uma vez, no notebook 04, depois de congelar a configuração, e rodar o notebook de novo gera a mesma submissão, com o mesmo SHA-256.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+% 12. Encerramento
+% ---------------------------------------------------------------------
+\begin{frame}[plain]
+\vspace*{5.2cm}
+{\fontsize{48}{56}\selectfont\bfseries Obrigado\par}
+\vspace{0.8cm}
+{\ftexto\color{cinza}Código e notebooks:\par}
+\vspace{0.15cm}
+{\ftexto\href{https://github.com/pedro-maia1337/IA-CopaLibertadores}{github.com/pedro-maia1337/IA-CopaLibertadores}\par}
+\end{frame}
+
+
+\end{document}
